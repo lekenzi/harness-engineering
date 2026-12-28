@@ -78,6 +78,13 @@ class Site(unittest.TestCase):
         for key in sources:
             self.assertIn(f'"{key}": [', js)
 
+    def test_practice_bug_is_the_one_the_guide_describes(self):
+        for args, expected in ((["50", "CAKE10"], "$40.00"), (["100", "CAKE10"], "$90.00"), (["50"], "$50.00")):
+            result = subprocess.run([sys.executable, ROOT / "practice/bakery/shop.py", *args], capture_output=True, text=True)
+            self.assertIn(expected, result.stdout)
+        line = (ROOT / "practice/bakery/shop.py").read_text().splitlines()[11]
+        self.assertIn("price - 10", line)
+
     def test_repo_links_point_at_real_files(self):
         text = "".join((ROOT / f).read_text() for f in ("index.html", "assets/app.js", "README.md"))
         for path in re.findall(r"lekenzi/harness-engineering/(?:tree|blob)/main/([\w./-]+)", text):

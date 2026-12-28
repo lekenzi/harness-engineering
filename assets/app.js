@@ -20,6 +20,7 @@ const SOURCES = {
   "anthropic-tools": ["Writing effective tools for agents", "Anthropic, September 2025", "https://www.anthropic.com/engineering/writing-tools-for-agents", "Tool design with before and after."],
   "anthropic-multi": ["How we built our multi-agent research system", "Anthropic, June 2025", "https://www.anthropic.com/engineering/multi-agent-research-system", "What parallel agents gain and cost."],
   "anthropic-compiler": ["Building a C compiler with a team of parallel Claudes", "Anthropic, February 2026", "https://www.anthropic.com/engineering/building-c-compiler", "Sixteen agents, about 100,000 lines, just under $20,000."],
+  "cc-start": ["Claude Code quickstart", "Claude Code docs", "https://code.claude.com/docs/en/quickstart", "Install it and make a first change."],
   "cc-best": ["Best practices for Claude Code", "Claude Code docs", "https://code.claude.com/docs/en/best-practices", "The official version of the daily habits."],
   "cc-hooks": ["Hooks reference", "Claude Code docs", "https://code.claude.com/docs/en/hooks", "Events, input fields and exit codes."],
   "cc-headless": ["Run Claude Code programmatically", "Claude Code docs", "https://code.claude.com/docs/en/headless", "Scripts, limits and structured output."],
@@ -44,7 +45,7 @@ const mods = [...document.querySelectorAll("section.mod")];
 const counted = mods.filter((m) => m.dataset.n);
 let done = new Set(store.get("done", []));
 mods.forEach((m) => {
-  const a = el("a", { href: "#" + m.id }, m.dataset.title, el("small", { textContent: m.dataset.min ? m.dataset.min + " min" : "" }));
+  const a = el("a", { href: "#" + m.id }, (+m.dataset.n ? m.dataset.n + ". " : "") + m.dataset.title, el("small", { textContent: m.dataset.min ? m.dataset.min + " min" : "" }));
   a.classList.toggle("extra", !m.dataset.n);
   $("map").append(el("li", {}, a));
 });
@@ -64,6 +65,7 @@ function paint() {
     a.title = isDone ? "Done" : "";
   });
   const n = counted.filter((m) => done.has(m.id)).length;
+  $("progress").max = counted.length;
   $("progress").value = n;
   $("progress-text").textContent = `${n} of ${counted.length} done`;
 }
@@ -140,6 +142,18 @@ $("run").onclick = async () => {
 };
 PARTS.forEach(([id]) => plugged[id].addEventListener("change", () => { runId++; }));
 drawWires();
+
+/* Next-word lab */
+const GUESS = [
+  ["Something it has read a lot", "The capital of France is ...", [["Paris", .97], ["a", .02], ["Lyon", .01]], "It has seen this sentence in many forms, so one answer stands out. It is right, but notice that it didn't look anything up."],
+  ["Something it can't know", "Your bakery's discount code is ...", [["SAVE10", .34], ["WELCOME", .29], ["SWEET", .21]], "It has never seen your bakery. It still produces something, and SAVE10 looks believable. A made-up answer like this is often called a hallucination."],
+  ["The same question, with your file open", "if code == \"CAKE10\": ... Your bakery's discount code is ...", [["CAKE10", .98], ["10", .01], ["SAVE10", .01]], "Same model, same question. The answer was on the desk this time, so guessing turned into reading."],
+];
+tabs("gs-tabs", GUESS.map((g) => g[0]), (i) => {
+  const [, text, words, note] = GUESS[i];
+  $("gs-text").textContent = text; $("gs-note").textContent = note;
+  $("gs-chart").replaceChildren(...words.flatMap(([w, v], j) => [svg("text", { x: 0, y: 32 + j * 54, style: "font-size:17px;fill:var(--ink)" }, w), svg("rect", { x: 120, y: 12 + j * 54, width: 440, height: 30, fill: "var(--board)" }), svg("rect", { x: 120, y: 12 + j * 54, width: 440 * v, height: 30, fill: "var(--wire-tools)" }), svg("text", { x: 572, y: 32 + j * 54, style: "font-size:17px;fill:var(--ink)" }, Math.round(v * 100) + "%")]));
+});
 
 /* Loop stepper */
 const LOOP = [
@@ -298,15 +312,16 @@ tabs("tm-tabs", TEAMS.map((t) => t[0]), (i) => { const [, trust, items, take] = 
 
 /* Plan */
 const PLAN = [
-  ["Week 1: build it yourself", [["Finish modules 1 to 3", 50], ["Run the mini-harness and read every line", 45], ["Add a search_files tool, with a test", 60], ["Run it with --claude and read the trace. This uses paid API credits", 45], ["Break it in three ways and write down what you saw", 30]]],
-  ["Week 2: make one real project agent-ready", [["Finish modules 4 to 6", 60], ["Write check.sh for a project you care about", 45], ["Write a CLAUDE.md under 40 lines", 30], ["Install both starter hooks and see each one block", 45], ["Finish three small tasks where the agent shows its evidence", 90]]],
-  ["Week 3: longer and wider", [["Finish modules 7 and 8", 30], ["Write a feature list with 10 checkable behaviours", 45], ["Run a two-session handoff with no help from you", 60], ["Send a finished change to the reviewer agent", 30], ["Run two worktrees at the same time", 60]]],
-  ["Week 4: measure and publish", [["Finish modules 9 and 10", 35], ["Turn 20 of your real failures into eval tasks", 120], ["Remove one harness part and measure the difference", 60], ["Publish what you found, including what didn't work", 90], ["Send a fix to an open-source agent or harness project", 120]]],
+  ["Day 1: start from zero", [["Do the \"Start from zero\" page and watch an agent fix the bakery", 30], ["Explain to a friend, or out loud, what the model does and what the harness does", 5]], "z"],
+  ["Week 1: build it yourself", [["Finish modules 1 to 3", 70], ["Run the mini-harness and read every line", 45], ["Add a search_files tool, with a test", 60], ["Run it with --claude and read the trace. This uses paid API credits", 45], ["Break it in three ways and write down what you saw", 30]]],
+  ["Week 2: make one real project agent-ready", [["Finish modules 4 to 6", 85], ["Write check.sh for a project you care about", 45], ["Write a CLAUDE.md under 40 lines", 30], ["Install both starter hooks and see each one block", 45], ["Finish three small tasks where the agent shows its evidence", 90]]],
+  ["Week 3: longer and wider", [["Finish modules 7 and 8", 40], ["Write a feature list with 10 checkable behaviours", 45], ["Run a two-session handoff with no help from you", 60], ["Send a finished change to the reviewer agent", 30], ["Run two worktrees at the same time", 60]]],
+  ["Week 4: measure and publish", [["Finish modules 9 and 10", 45], ["Turn 20 of your real failures into eval tasks", 120], ["Remove one harness part and measure the difference", 60], ["Publish what you found, including what didn't work", 90], ["Send a fix to an open-source agent or harness project", 120]]],
 ];
 const ticks = store.get("plan", {});
-PLAN.forEach(([week, items], w) => {
+PLAN.forEach(([week, items, id], w) => {
   const list = el("ul", { className: "plan" });
-  items.forEach(([text, min], i) => { const key = `${w}-${i}`, box = el("input", { type: "checkbox", checked: !!ticks[key] }); box.onchange = () => { ticks[key] = box.checked; store.set("plan", ticks); }; list.append(el("li", {}, el("label", {}, box, el("span", { textContent: text }), el("small", { textContent: min + " min" })))); });
+  items.forEach(([text, min], i) => { const key = `${id ?? w - 1}-${i}`, box = el("input", { type: "checkbox", checked: !!ticks[key] }); box.onchange = () => { ticks[key] = box.checked; store.set("plan", ticks); }; list.append(el("li", {}, el("label", {}, box, el("span", { textContent: text }), el("small", { textContent: min + " min" })))); });
   $("plan-list").append(el("h3", { textContent: week }), list);
 });
 
@@ -321,4 +336,64 @@ document.querySelectorAll(".text > pre, .do > pre").forEach((pre) => {
   b.onclick = async () => { try { await navigator.clipboard.writeText(code); b.textContent = "Copied"; } catch { b.textContent = "Select and copy"; } setTimeout(() => { b.textContent = "Copy"; }, 1500); };
   pre.append(b);
 });
+/* Glossary: the first use of a word in each module becomes a button */
+const TERMS = [
+  ["Agent", "agents?", "A model in a loop with tools. It can act, look at the result, and act again until the job is done."],
+  ["API", "APIs?", "A way for one program to ask another for something. Your harness talks to the model through one."],
+  ["Bug", "bugs?", "A mistake in code that makes it do the wrong thing."],
+  ["Caching", "caching", "Keeping a recent result so it can be reused. With models, repeated text at the start of a request becomes cheaper."],
+  ["Commit", "commits?", "A saved snapshot of a project, with a short message. You can always go back to it."],
+  ["Compact", "compact(?:ion)?|summaris(?:e|ing)", "Replace a long conversation with a short summary, to free up room."],
+  ["Context window", "context windows?", "Everything the model can see at one moment. It has a fixed size."],
+  ["Eval", "evals?", "A set of tasks, run many times and graded, to measure how well an agent really does."],
+  ["Exit code", "exit codes?", "A number a program leaves behind when it ends. 0 means it went well."],
+  ["Force push", "force push(?:es)?", "Overwrite the shared copy of a project with yours. It can erase other people's work."],
+  ["Git", "git", "A tool that keeps the history of a folder, so you can see and undo changes."],
+  ["Harness", "harness", "The program around the model. It chooses what the model sees, carries out its requests and checks its work."],
+  ["Hook", "hooks?", "Your own small program, which the harness runs at a set moment, such as before each command."],
+  ["JSON", "JSON", "A strict way to write data as text, with names and values. Easy for programs to read."],
+  ["Linter", "linters?", "A tool that reads code and points out likely mistakes and broken rules."],
+  ["Log", "logs?", "A running record that a program writes about what it is doing."],
+  ["Merge", "merged?", "Bring one set of changes into the main version of a project."],
+  ["Model", "models?", "The AI itself. It reads text and predicts what comes next. Claude Opus is one."],
+  ["Prompt", "prompts?", "The text you give a model: your request and any instructions."],
+  ["Pull request", "pull requests?", "A proposal to add your changes to a project, so that others can review them first."],
+  ["Repo", "repo(?:sitory|s)?", "Short for repository. A project folder together with its history."],
+  ["Sandbox", "sandbox", "A closed-off place to run things, where a mistake can't reach anything important."],
+  ["Session", "sessions?", "One conversation with an agent, from start to finish. The next one starts without its memory."],
+  ["stderr", "stderr", "The channel where programs write error messages, separate from normal output."],
+  ["Subagent", "subagents?", "A second agent started by the first, with its own empty context window. It reports back with a result."],
+  ["Terminal", "terminals?", "A window where you type commands and the computer answers in text."],
+  ["Test", "tests?", "A small program that knows the right answer and checks that your code gives it."],
+  ["Token", "tokens?", "A small piece of text, often a short word or part of one. Models read, write and are priced in tokens."],
+  ["Tool", "tools?", "An action the model can ask the harness to carry out, such as opening a file."],
+  ["Transcript", "transcripts?", "The full record of a session: each message, request and result."],
+  ["Worktree", "worktrees?", "A second copy of the project folder with the same history, so two people or agents don't collide."],
+];
+const termRules = TERMS.map(([, pattern]) => new RegExp(`(?<![\\w./-])(?:${pattern})(?![\\w/-])`, "i"));
+let termFrom = null;
+function closeTerm() { $("term-card").hidden = true; if (termFrom?.isConnected) termFrom.focus({ preventScroll: true }); termFrom = null; }
+function openTerm(i, from) { termFrom = from; $("term-name").textContent = TERMS[i][0]; $("term-text").textContent = TERMS[i][2]; $("term-card").hidden = false; }
+$("term-close").onclick = closeTerm;
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("term-card").hidden) closeTerm(); });
+addEventListener("hashchange", () => { $("term-card").hidden = true; });
+mods.filter((m) => !["glossary", "sources", "plan"].includes(m.id)).forEach((m) => {
+  const blocks = [...m.querySelectorAll(".text p, .text li, .text td, .do p")].filter((b) => !b.matches(".src, .idea"));
+  TERMS.forEach((_, i) => {
+    for (const block of blocks) {
+      const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      for (let node; (node = walk.nextNode());) {
+        if (node.parentElement.closest("a, button, code")) continue;
+        const hit = termRules[i].exec(node.data);
+        if (!hit) continue;
+        const rest = node.splitText(hit.index); rest.data = rest.data.slice(hit[0].length);
+        const b = el("button", { className: "term", type: "button", textContent: hit[0] });
+        b.onclick = () => openTerm(i, b);
+        rest.before(b);
+        return;
+      }
+    }
+  });
+});
+TERMS.forEach(([name, , text]) => $("glossary-list").append(el("dt", { textContent: name }), el("dd", { textContent: text })));
 show(false);

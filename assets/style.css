@@ -48,6 +48,15 @@ section.mod { padding-top: 2.6rem; }
 .muted, .note { color: var(--muted); }
 .note { font-size: .92rem; }
 
+/* Words that explain themselves */
+.term { display: inline; font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; text-decoration: underline dotted 2px var(--wire-tools); text-underline-offset: 4px; }
+.term:hover { text-decoration-style: solid; }
+.do .term { text-decoration-color: var(--plug-ink); }
+.term-card { position: fixed; z-index: 8; left: 50%; bottom: 1rem; transform: translateX(-50%); width: min(34rem, calc(100vw - 2rem)); background: var(--ink); color: var(--sheet); border-radius: 14px; padding: 1.1rem 1.3rem; }
+.term-card p { margin: 0; } .term-card b { font-size: 1.2rem; } .term-card .quiet { float: right; margin-left: 1rem; border-color: currentColor; }
+.term-card :focus-visible { outline-color: var(--plug); }
+dt { font-weight: 700; margin-top: 1.2rem; } dd { margin: .1rem 0 0; }
+
 /* Bench (hero) */
 .bench { margin-top: 2.2rem; background: var(--sheet); border-radius: 14px; display: grid; grid-template-columns: 15.5rem minmax(5rem, 1fr) minmax(0, 1.5fr); overflow: hidden; }
 .plugs { padding: 1.3rem 0 1.3rem 1.3rem; display: grid; grid-template-rows: repeat(5, 4.2rem); margin: 0; border: 0; min-width: 0; }
@@ -73,7 +82,7 @@ section.mod { padding-top: 2.6rem; }
 .field input[type=range] { width: 100%; accent-color: var(--wire-tools); display: block; margin-top: .4rem; }
 .field input[type=text] { width: 100%; padding: .7rem .8rem; border: 1px solid var(--muted); border-radius: 6px; background: var(--board); font-family: var(--mono); margin-top: .4rem; }
 .big { font-size: 1.5rem; font-weight: 700; line-height: 1.25; margin: 0; font-variant-numeric: tabular-nums; }
-#so-q { margin-top: .9rem; } #so-next { margin-top: 1rem; }
+#so-q, #gs-text { margin: 1.1rem 0 .6rem; } #so-next { margin-top: 1rem; }
 .result { padding: .9rem 1.1rem; border-radius: 6px; background: var(--board); margin-top: 1rem; }
 .result.good { background: var(--good); } .result.bad { background: var(--bad); }
 .chart { width: 100%; height: auto; display: block; } .chart text { font: 500 13px var(--sans); fill: var(--muted); }
@@ -85,7 +94,7 @@ section.mod { padding-top: 2.6rem; }
 .msgs b { display: block; font: 700 .85rem var(--sans); }
 pre { background: var(--code); color: var(--code-ink); border-radius: 8px; padding: 1.1rem 1.2rem; overflow-x: auto; font: 400 .9rem/1.55 var(--mono); position: relative; }
 pre code { font: inherit; }
-.text > pre { max-width: 52rem; }
+.text > pre, .text > .scroll { max-width: 52rem; }
 .copy { position: absolute; top: .5rem; right: .5rem; background: #29424e; color: #e3edf0; border: 0; border-radius: 5px; padding: .3rem .7rem; font: 600 .82rem var(--sans); min-height: 2rem; }
 table { border-collapse: collapse; width: 100%; font-size: .97rem; } th, td { text-align: left; vertical-align: top; padding: .7rem 1rem .7rem 0; border-bottom: 1px solid var(--line); } th { font-weight: 700; }
 .scroll { overflow-x: auto; margin-top: 1.2rem; }
@@ -112,3 +121,4 @@ table { border-collapse: collapse; width: 100%; font-size: .97rem; } th, td { te
   .lab .split { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
 @media (max-width: 40rem) { .bar { position: static; flex-wrap: wrap; gap: .7rem; } .bar .home { flex: 1; } .bar .quiet { order: 1; } .bar label { order: 2; } .bar label:first-of-type { flex: 1; } .bar progress { width: 5rem; } html { scroll-padding-top: 1rem; } }
+@media (max-width: 40rem) { .text table { min-width: 34rem; } }

@@ -4,6 +4,8 @@
 
 A hands-on way to learn agentic coding. An agent is a model plus the harness around it: tools, context, verification, guardrails and memory. Here you unplug each part, watch what fails, and then build your own.
 
+New to all of this? The guide starts from zero and explains every term. One small example, a bakery that charges the wrong price, runs through every module.
+
 ## Start in two minutes
 
 ```bash
@@ -20,6 +22,7 @@ This needs Python 3.10 or newer. It runs offline and costs nothing, because the 
 | Folder | What it is |
 | --- | --- |
 | `index.html`, `assets/` | The interactive guide. Plain HTML, CSS and JavaScript, no build step |
+| `practice/bakery/` | A tiny shop with one bug, for your first session with an agent |
 | `mini-harness/` | A small agent harness to read, run and break, with tests and an eval |
 | `starter/` | Files to copy into your own project for Claude Code: hooks, a reviewer agent, a verify skill, a short CLAUDE.md and handoff files |
 
