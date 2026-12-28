@@ -1,0 +1,8 @@
+[
+  {
+    "id": "login-wrong-password",
+    "behaviour": "A wrong password shows an error and keeps the email field filled",
+    "steps": ["Open /login", "Enter a known email and a wrong password", "Submit"],
+    "passes": false
+  }
+]

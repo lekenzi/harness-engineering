@@ -1,0 +1,7 @@
+[
+  {"pattern": "\\brm\\s+(-[a-zA-Z]+\\s+)*-[a-zA-Z]*[rRf]", "reason": "Recursive or forced delete. Move the files aside or ask the user."},
+  {"pattern": "\\bgit\\s+push\\b.*(\\s--force(?!-with-lease)|\\s-f\\b)", "reason": "Force push can erase other people's commits. Push normally or ask the user."},
+  {"pattern": "\\bgit\\s+(reset\\s+--hard|clean\\s+-[a-zA-Z]*f)", "reason": "This throws away uncommitted work. Commit or stash first."},
+  {"pattern": "\\b(curl|wget)\\b.*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b", "reason": "Do not pipe a download into a shell. Save it, read it, then ask."},
+  {"pattern": "(^|[\\s/'\"=])\\.env(?!\\.example)\\b", "reason": "This touches a secrets file. Use .env.example."}
+]

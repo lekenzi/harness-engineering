@@ -1,0 +1,15 @@
+/* Light is the default. Dark follows the system, or the reader's choice. */
+:root {
+  color-scheme: light;
+  --board: #e6ecee; --sheet: #f9fbfb; --ink: #14252d; --muted: #4c616b; --line: #b9c6cb;
+  --wire-tools: #1c5fc0; --wire-context: #a86a00; --wire-verify: #0b7a55; --wire-guard: #c4321c; --wire-memory: #7544ad;
+  --plug: #ffcb2e; --plug-ink: #14252d; --code: #10222b; --code-ink: #e3edf0;
+  --good: #dcefe6; --bad: #f8e0db;
+  --sans: "Archivo", "Helvetica Neue", Arial, sans-serif; --mono: "Sometype Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --board: #14242c; --sheet: #1c313b; --ink: #ebf2f4; --muted: #a9bdc5; --line: #3d5661;
+  --wire-tools: #7fb2ff; --wire-context: #f0b449; --wire-verify: #5cd0a2; --wire-guard: #ff9180; --wire-memory: #c9a4f5;
+  --code: #0b181e; --good: #1d4a3b; --bad: #5a2a23;
+}

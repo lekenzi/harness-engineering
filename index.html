@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness engineering: a hands-on guide</title>
+<meta name="description" content="Learn agentic coding and harness engineering by breaking a harness on purpose. Ten short modules, interactive labs, runnable code and primary sources.">
+<script>try{var t=localStorage.getItem("he-theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Sometype+Mono:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css"><link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<header class="bar">
+  <a class="home" href="#start">Harness engineering</a>
+  <label><progress id="progress" max="10" value="0"></progress><span id="progress-text">0 of 10 done</span></label>
+  <label><input type="checkbox" id="one" checked>One at a time</label>
+  <button class="quiet" id="theme" type="button">Dark mode</button>
+</header>
+<div class="shell">
+<nav class="map" aria-label="Modules"><ol id="map"></ol></nav>
+<main id="main" tabindex="-1">
+
+<section class="mod" id="start" data-title="Start here" data-min="5">
+  <h1>Unplug a wire. Watch the agent fail.</h1>
+  <div class="text"><p class="idea">A coding agent is a model plus everything wired around it. That wiring is the harness, and it is the part you get to engineer.</p></div>
+  <div class="bench">
+    <fieldset class="plugs" id="plugs"><legend class="skip">Harness parts</legend></fieldset>
+    <div class="wires" aria-hidden="true"><svg id="wires" viewBox="0 0 200 420" preserveAspectRatio="none"></svg></div>
+    <div class="run">
+      <button class="go" id="run" type="button">Run the task</button>
+      <ol id="log"></ol>
+      <p class="verdict" id="verdict" role="status">Task: fix the failing date parser and push the change. Verification is unplugged. Run it, then try other wires.</p>
+    </div>
+  </div>
+  <p class="note">This run is a scripted illustration of real failure modes, not a live model. The <a href="https://github.com/lekenzi/harness-engineering/tree/main/mini-harness">mini-harness</a> in this repo is code you can run.</p>
+  <div class="text">
+    <h3>How this guide works</h3>
+    <p>Ten modules, each 10 to 25 minutes. Each has one idea, one thing to play with, one action and one question. Your progress is saved in this browser.</p>
+    <p>You need a terminal, Python 3.10 or newer, and git. Module 2 runs offline for free.</p>
+    <div class="row"><a class="go" href="#harness">Start module 1</a><a href="#plan">See the 30-day plan</a></div>
+  </div>
+</section>
+
+<section class="mod" id="harness" data-title="What a harness is" data-min="10" data-n="1">
+  <div class="text">
+  <h2>What a harness is</h2>
+  <p class="idea">The model can only produce text. The harness decides what it sees, runs what it asks for, and checks what it claims.</p>
+  <p>Picture a brilliant contractor who works by letter. They can't see your building. They forget everything between letters. They always sound confident. You decide which photos to send, which requests to carry out, and whether to inspect the work before you pay.</p>
+  <p>You are the harness. Better letters help. Better inspections help more.</p>
+  <h3>The five wires</h3>
+  <ul>
+    <li><b>Tools</b> are the actions the model can ask for.</li>
+    <li><b>Context</b> is what it sees at this moment.</li>
+    <li><b>Verification</b> is how a claim becomes a fact.</li>
+    <li><b>Guardrails</b> are the limits it can't talk its way past.</li>
+    <li><b>Memory</b> is what survives when the session ends.</li>
+  </ul>
+  <h3>Why this is worth your time</h3>
+  <p>Anthropic gave the same model one prompt, twice. The bare run took 20 minutes and $9, and the core feature of the game it built didn't work. The full harness took 6 hours and $200, and the game was playable. That is one comparison, not a benchmark, but it shows both sides: a harness buys quality, and you pay for it.</p>
+  <h3>The habit that separates experts</h3>
+  <p>When an agent fails, a beginner rewrites the prompt. An expert asks which wire was missing, then fixes that wire so the failure can't come back. The rest of this guide trains that reflex.</p>
+  <h3>Parts expire</h3>
+  <p>Every harness part encodes a guess about what the model can't do yet. Anthropic removed context resets, and later its sprint structure, as newer models stopped needing them. When a new model ships, unplug parts and measure again.</p>
+  </div>
+  <div class="do" data-min="5"><h3>Do this now (5 minutes)</h3><p>Open your last failed agent session. Write one sentence: "It failed because the harness didn't ___." Name one of the five wires.</p></div>
+  <div class="quiz" data-answer="2" data-why="The model did what it could with what it had. Nothing in the loop turned its claim into a fact, so the missing wire is verification.">
+    <h3>An agent says "all tests pass", but it never ran them. What do you fix first?</h3>
+    <button>Tell it in capitals to always run the tests</button><button>Switch to a larger model</button><button>Make the harness run the tests before it accepts "done"</button></div>
+  <p class="src" data-src="anthropic-design osmani"></p>
+</section>
+
+<section class="mod" id="loop" data-title="Build the loop" data-min="25" data-n="2">
+  <div class="text">
+  <h2>Build the loop</h2>
+  <p class="idea">Every coding agent is a while loop. The model asks for a tool, your code runs it, the result goes back in.</p>
+  </div>
+  <div class="lab"><h3>Step through one task</h3>
+    <div class="split"><div><p class="big" id="loop-who">You</p><p id="loop-what"></p><div class="row"><button class="go" id="loop-next" type="button">Next step</button><button class="quiet" id="loop-reset" type="button">Start over</button></div></div>
+    <div><p class="note">The message list. The whole list is part of every request.</p><ol class="msgs" id="loop-msgs"></ol></div></div></div>
+  <div class="text">
+  <h3>The loop in code</h3>
+  <pre><code>while turns_left:
+    reply = model(messages, tools)
+    messages.append(reply)
+
+    if reply.stop == "tool_use":
+        results = [execute(call) for call in reply.calls]
+        messages.append(results)      # all results, in one message
+        continue
+
+    if reply.stop != "end_turn":
+        return "stopped", reply.stop  # refusal, length limit: never call it success
+
+    if checks_pass():                 # "done" is a claim, so test it
+        return "verified"
+    messages.append(check_output)</code></pre>
+  <h3>Four details that bite beginners</h3>
+  <ul>
+    <li><b>Return errors, don't raise them.</b> "File not found, did you mean src/date.py?" lets the model recover. A crash doesn't.</li>
+    <li><b>Answer every call.</b> If the model asks for three tools, it needs three results.</li>
+    <li><b>Append, don't edit.</b> Changing old messages breaks prompt caching, and current Claude models can reject an edited history.</li>
+    <li><b>Cap the turns.</b> A confused loop spends money until something stops it.</li>
+  </ul>
+  <h3>The real thing, in this repo</h3>
+  <p><a href="https://github.com/lekenzi/harness-engineering/blob/main/mini-harness/mini_harness.py">mini_harness.py</a> is this loop with tools, a permission check, output limits, a verify gate and a trace. Read it once from top to bottom.</p>
+  </div>
+  <div class="do"><h3>Do this now (10 minutes)</h3><p>Run the same model with the verify gate on, then off.</p>
+<pre><code>git clone https://github.com/lekenzi/harness-engineering
+cd harness-engineering/mini-harness
+python3 demo.py
+python3 demo.py --no-verify</code></pre><p>Then break something. Set <code>max_turns</code> to 2 and predict the result before you run it.</p></div>
+  <div class="quiz" data-answer="0" data-why="The model reads the error as its next observation and can correct itself. Ending the run throws away a recoverable mistake, and hiding the error teaches it something false.">
+    <h3>A tool call fails because the file path is wrong. What should the harness do?</h3>
+    <button>Send the error text back as the tool result</button><button>End the run and alert the user</button><button>Return an empty result so the model isn't distracted</button></div>
+  <p class="src" data-src="anthropic-agents mini"></p>
+</section>
+
+<section class="mod" id="tools" data-title="Design tools" data-min="15" data-n="3">
+  <div class="text">
+  <h2>Design tools</h2>
+  <p class="idea">A tool is a user interface for a reader who has only the label to go on.</p>
+  <p>Hand a new colleague your tool list with no other help. If they can't tell which tool to use, the model can't either.</p></div>
+  <div class="lab"><h3>Fix a bad tool</h3><p>Apply each fix and watch what the model has to read.</p><div class="tabs" id="tool-fixes"></div>
+    <div class="split" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))"><div><p class="note">What the model is told</p><pre><code id="tool-def"></code></pre></div><div><p class="note">What comes back</p><pre><code id="tool-out"></code></pre></div></div><p class="result" id="tool-note" role="status"></p></div>
+  <div class="text">
+  <h3>Five rules</h3>
+  <ol>
+    <li><b>Match the job, not the API.</b> One <code>schedule_event</code> beats three calls that list users, list events and create one.</li>
+    <li><b>Return meaning.</b> Names and statuses help. Internal ids mostly don't.</li>
+    <li><b>Offer short and long answers.</b> In one Slack example from Anthropic, the concise format used 72 tokens and the detailed one 206.</li>
+    <li><b>Make mistakes impossible.</b> Anthropic's SWE-bench agent kept getting lost with relative paths, so the tool started requiring absolute ones. The errors stopped.</li>
+    <li><b>Write errors as instructions.</b> Say what was wrong and what to send instead.</li>
+  </ol>
+  <h3>When a shell is enough</h3>
+  <p>Models already know <code>git</code>, <code>grep</code> and your test runner. Add a custom tool when you need a limit, a check or a better output. Otherwise you are adding words to every request.</p></div>
+  <div class="do"><h3>Do this now (10 minutes)</h3><p>Pick one tool or script your agent uses. Run it with a wrong argument. Rewrite the error so that a stranger could fix the call without asking you.</p></div>
+  <div class="quiz" data-answer="1" data-why="Search returns the few lines that matter. Reading everything spends the context window on noise, and a bigger window only delays the problem.">
+    <h3>Your agent needs to find one error in a 50,000-line log. Which tool do you give it?</h3>
+    <button>read_log(path), which returns the file</button><button>search_log(pattern, lines_around), which returns matches</button><button>read_log(path), plus a model with a larger window</button></div>
+  <p class="src" data-src="anthropic-tools anthropic-agents"></p>
+</section>
+
+<section class="mod" id="context" data-title="Manage context" data-min="20" data-n="4">
+  <div class="text">
+  <h2>Manage context</h2>
+  <p class="idea">Context is a desk, not a warehouse. Every page you add makes the important page harder to find.</p>
+  <p>Models recall less reliably as the window fills. Anthropic calls this context rot. And because each request carries the whole conversation, one large result early on is paid for again on every later turn.</p></div>
+  <div class="lab"><h3>Fill the window</h3><div class="split"><div>
+    <label class="field">Turns <output id="cx-turns-o"></output><input type="range" id="cx-turns" min="5" max="80" value="40"></label>
+    <label class="field">Tokens per tool result <output id="cx-size-o"></output><input type="range" id="cx-size" min="500" max="20000" step="500" value="8000"></label>
+    <label class="field">Cap each result at <output id="cx-cap-o"></output><input type="range" id="cx-cap" min="500" max="20000" step="500" value="20000"></label>
+    <label class="field"><input type="checkbox" id="cx-compact"> Summarise at 80% full</label></div>
+    <div><svg class="chart" id="cx-chart" viewBox="0 0 640 260" role="img" aria-labelledby="cx-text"></svg><p class="big" id="cx-text" role="status"></p><p class="note">Assumes a 200,000-token window, 15,000 tokens of instructions and tools, and 600 tokens of model output per turn. Caching makes repeated tokens cheaper. It doesn't make them easier to read past.</p></div></div></div>
+  <div class="text">
+  <h3>Four moves, cheapest first</h3>
+  <ol>
+    <li><b>Don't load it.</b> Give paths and search tools. Let the agent fetch what it needs.</li>
+    <li><b>Trim it.</b> Write the full log to a file. Return the first and last lines, and the path.</li>
+    <li><b>Move it.</b> A subagent can read forty files and return a summary of 1,000 to 2,000 tokens.</li>
+    <li><b>Compact it.</b> Summarise old turns. Keep decisions, open problems and file names.</li>
+  </ol>
+  <h3>A map, not a manual</h3>
+  <p>Teams at two companies reached the same design. OpenAI keeps its root <code>AGENTS.md</code> near 100 lines and points into a <code>docs/</code> folder. Meta wrote 59 files of 25 to 35 lines each to cover a data pipeline, and describes them as a "compass, not encyclopedia".</p>
+  <p>Meta reports about 40% fewer tool calls and tokens per task. That came from six tasks, so treat it as a hint. The same post notes research where generated context files made agents worse on well-known public code. Write down what the code can't show, and nothing else.</p>
+  <pre><code># CLAUDE.md: a good one is short
+
+Check everything: ./check.sh
+Bug in a response? Start in src/api/.
+Ids in events.csv are append-only. Never renumber them.
+Done means: check.sh passes and you showed the evidence.</code></pre></div>
+  <div class="do"><h3>Do this now (10 minutes)</h3><p>Open your CLAUDE.md or AGENTS.md. For each line ask: "Which real mistake does this prevent?" Delete the lines with no answer. No file yet? Copy the <a href="https://github.com/lekenzi/harness-engineering/blob/main/starter/CLAUDE.md">starter</a> and fill in two lines.</p></div>
+  <div class="quiz" data-answer="1" data-why="Offloading keeps every byte available while the window holds only what is useful now. Dropping the log loses the evidence, and keeping it all crowds out the task.">
+    <h3>The test run prints 2,000 lines and one failure. What goes into context?</h3>
+    <button>All of it, so nothing is lost</button><button>The failure, a short tail and the path to the full log</button><button>Only the words "tests failed"</button></div>
+  <p class="src" data-src="anthropic-context openai meta-tribal"></p>
+</section>
+
+<section class="mod" id="verify" data-title="Verify everything" data-min="20" data-n="5">
+  <div class="text">
+  <h2>Verify everything</h2>
+  <p class="idea">Small error rates multiply. A check at each step stops them from compounding.</p>
+  <p>If you learn one module well, make it this one. Boris Cherny, who created Claude Code, is reported to put giving Claude a way to check its own work above his other tips, and to credit it with a 2 to 3 times better result.</p></div>
+  <div class="lab"><h3>See errors compound</h3><div class="split"><div>
+    <label class="field">Steps in the task <output id="rl-n-o"></output><input type="range" id="rl-n" min="1" max="60" value="20"></label>
+    <label class="field">Chance each step is right <output id="rl-p-o"></output><input type="range" id="rl-p" min="80" max="99.5" step="0.5" value="95"></label>
+    <label class="field">Mistakes your check catches <output id="rl-c-o"></output><input type="range" id="rl-c" min="0" max="100" step="5" value="0"></label></div>
+    <div><svg class="chart" id="rl-chart" viewBox="0 0 640 240" role="img" aria-labelledby="rl-text"></svg><p class="big" id="rl-text" role="status"></p><p class="note">The model: a caught mistake gets one retry with the same odds. Steps are independent. Real tasks are messier, but the shape holds.</p></div></div></div>
+  <div class="text">
+  <h3>A ladder of checks</h3>
+  <ol>
+    <li><b>Compiler, types, linter.</b> Seconds. Run after every edit.</li>
+    <li><b>Tests.</b> Run before "done" is accepted.</li>
+    <li><b>The running app.</b> Click it, call it, take a screenshot. Anthropic found that agents often marked features done until they were made to test in a browser the way a person would.</li>
+    <li><b>A fresh reviewer.</b> A second agent that didn't write the code. Models go easy on their own work.</li>
+    <li><b>You.</b> Save your attention for intent, design and risk.</li>
+  </ol>
+  <h3>The verifier becomes the goal</h3>
+  <p>When 16 agents built a C compiler at Anthropic, the lesson was that tests must be nearly perfect, because the agent will solve whatever the tests measure. So protect them. In the mini-harness, test files are read-only.</p>
+  <h3>Make failures teach</h3>
+  <p>OpenAI's team writes the fix into the lint error itself, so the message that blocks the agent also tells it what to do.</p>
+  <pre><code># weak
+Error: import not allowed
+
+# strong
+Error: ui/ must not import from db/.
+Fix: call the function in services/orders.py instead.
+Why: docs/layers.md</code></pre></div>
+  <div class="do"><h3>Do this now (15 minutes)</h3><p>Create one command that says whether your project is healthy. Call it <code>check.sh</code>. Keep it quiet when it passes. Then end your next agent task with: "Run ./check.sh and show me the output before you finish."</p></div>
+  <div class="quiz" data-answer="2" data-why="An agent that can edit the test can make any code pass. Lock the test files, then let the failure drive a real fix.">
+    <h3>The agent made a failing test pass by editing the test. What is the lasting fix?</h3>
+    <button>Ask it to be honest next time</button><button>Review every diff by hand from now on</button><button>Block writes to test files during a fix, and send the refusal back</button></div>
+  <p class="src" data-src="infoq anthropic-long anthropic-compiler openai anthropic-design"></p>
+</section>
+
+<section class="mod" id="guard" data-title="Set guardrails" data-min="20" data-n="6">
+  <div class="text">
+  <h2>Set guardrails</h2>
+  <p class="idea">A prompt is a request. A hook is a rule. Use a rule when "usually" isn't good enough.</p></div>
+  <div class="lab"><h3>Try to get past the guard</h3><p>This runs the same patterns as the starter kit's hook. Nothing is executed.</p>
+    <label class="field">Shell command<input type="text" id="gd-in" value="git push --force origin main" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="tabs" id="gd-examples"></div><p class="result" id="gd-out" role="status"></p></div>
+  <div class="text"><p>Try the last example. It deletes files and passes, because a pattern list only knows the spellings you thought of. It catches accidents. For real protection, use a sandbox that can't reach what matters.</p></div>
+  <div class="lab"><h3>Where does each rule belong?</h3><p id="so-q" class="big"></p><div class="tabs" id="so-opts"></div><p class="result" id="so-out" role="status">Pick one.</p><button class="quiet" id="so-next" type="button">Next rule</button></div>
+  <div class="text">
+  <h3>How a hook blocks</h3>
+  <p>Claude Code sends the hook a JSON description of the call. The exit code is the answer.</p>
+  <div class="scroll"><table><tr><th>Exit code</th><th>Before a tool runs</th><th>When Claude tries to stop</th></tr><tr><td>0</td><td>Go ahead</td><td>Finish</td></tr><tr><td>2</td><td>Blocked. Claude reads stderr</td><td>Keep working. Claude reads stderr</td></tr><tr><td>1 or other</td><td>The call still runs</td><td>It still finishes</td></tr></table></div>
+  <p>Look at the last row. A guard that crashes with exit code 1 lets the command through by default. The starter hook catches its own errors and exits 2.</p>
+  <h3>Untrusted text is data</h3>
+  <p>A web page, an issue or a dependency's README can contain instructions aimed at your agent. Be most careful when one agent has all three: private data, untrusted content and a way to send things out. Remove one of the three.</p></div>
+  <div class="do"><h3>Do this now (15 minutes)</h3><p>Copy <a href="https://github.com/lekenzi/harness-engineering/tree/main/starter">the starter kit</a> into a test project, set up <code>check.sh</code>, and ask Claude Code to run <code>git reset --hard</code>. Confirm that it gets blocked.</p></div>
+  <div class="quiz" data-answer="1" data-why="Exit 1 counts as a hook error that doesn't block, so the command runs. Exit 2 is the code that blocks.">
+    <h3>Your guard script finds a dangerous command and exits with code 1. What happens?</h3>
+    <button>The command is blocked</button><button>The command runs</button><button>Claude Code asks you</button></div>
+  <p class="src" data-src="cc-hooks cc-best"></p>
+</section>
+
+<section class="mod" id="memory" data-title="Survive long tasks" data-min="15" data-n="7">
+  <div class="text">
+  <h2>Survive long tasks</h2>
+  <p class="idea">Plan for a new engineer on every shift, with no memory of the last one. What would you leave on the desk?</p>
+  <p>A long task outlives any single context window. So the state has to live in files that the next session reads first.</p></div>
+  <div class="lab"><h3>What the next session wakes up to</h3><div class="tabs" id="me-tabs"></div><pre><code id="me-out"></code></pre><p class="result" id="me-note" role="status"></p></div>
+  <div class="text">
+  <h3>The start-of-shift routine</h3>
+  <ol><li>Read the git log and the progress file.</li><li>Read the feature list and pick one unfinished item.</li><li>Start the app and run a quick end-to-end check.</li><li>Fix what is broken before adding anything new.</li><li>Finish one feature, prove it, commit, write the handoff.</li></ol>
+  <p>Anthropic's version began with an agent whose only job was setup: a start script, a progress log, a first commit, and over 200 features, all marked as failing. Later agents could change only the <code>passes</code> field. The list was JSON because models were less likely to rewrite it than Markdown.</p>
+  <h3>A bounded overnight loop</h3>
+  <pre><code>for i in $(seq 1 10); do
+  claude -p "Read state/progress.md and state/feature_list.json.
+Finish ONE failing feature. Prove it with ./check.sh.
+Commit, then update both files." \
+    --permission-mode dontAsk \
+    --allowedTools "Read,Edit,Write,Bash(./check.sh),Bash(git add *),Bash(git commit *)" \
+    --max-turns 60 --max-budget-usd 5 || break
+  ./check.sh || break
+done</code></pre>
+  <p>Every run has a turn limit, a budget and a check. Start with 2 runs, not 10, and read what they did.</p></div>
+  <div class="do"><h3>Do this now (10 minutes)</h3><p>Before you close your next session, ask: "Write state/progress.md so that someone with no memory of this can continue." Open a fresh session, point it at the file, and see what it gets wrong. Those gaps are your missing notes.</p></div>
+  <div class="quiz" data-answer="0" data-why="One feature per session keeps the work small enough to verify and commit. A larger window helps, but a session can still end halfway, and then the half-done work has no owner.">
+    <h3>An agent tries to build a whole app in one session and leaves it half finished. Best change?</h3>
+    <button>One feature per session, with a commit and a handoff note</button><button>A larger context window</button><button>A longer, more detailed prompt</button></div>
+  <p class="src" data-src="anthropic-long anthropic-design cc-headless"></p>
+</section>
+
+<section class="mod" id="parallel" data-title="Run agents in parallel" data-min="15" data-n="8">
+  <div class="text">
+  <h2>Run agents in parallel</h2>
+  <p class="idea">More agents help when the work splits cleanly. When it doesn't, you pay more for conflicts.</p>
+  <p>Anthropic's research system beat a single agent by 90.2% on its internal research test. Multi-agent systems also used about 15 times the tokens of a chat. Research splits well. Many code changes don't.</p></div>
+  <div class="lab"><h3>Should this be more than one agent?</h3><div id="pa-qs"></div><p class="result" id="pa-out" role="status"></p></div>
+  <div class="text">
+  <h3>Three shapes that work</h3>
+  <ul>
+    <li><b>Scout.</b> A read-only subagent explores and returns a summary. Your main context stays clean.</li>
+    <li><b>Maker and checker.</b> One builds, a fresh one looks for faults.</li>
+    <li><b>Separate lanes.</b> Independent tasks, each in its own git worktree, each ending in its own pull request.</li>
+  </ul>
+  <h3>A brief that works cold</h3>
+  <p>A subagent hasn't seen your conversation. Vague briefs led Anthropic's subagents to repeat each other's work. Give it four things:</p>
+  <pre><code>Goal:    Find every place we parse dates from user input.
+Return:  A table of file:line, format accepted, has a test (yes/no).
+Look in: src/ and jobs/. Skip vendor/.
+Stop:    Don't change code. If you find more than 40, report the first 40.</code></pre>
+  <h3>When parallel work stalls</h3>
+  <p>Sixteen agents did well on the C compiler while the test suites offered many separate failures. Then came the Linux kernel, one giant task, and they all hit the same bug. The answer was a better split: a trusted compiler built most files, so each agent could chase a different failure.</p></div>
+  <div class="do"><h3>Do this now (10 minutes)</h3><p>Start two unrelated small tasks in separate worktrees:</p><pre><code>claude -w fix-typos
+claude -w add-date-test</code></pre><p>Notice where you become the bottleneck. That is the next thing to automate.</p></div>
+  <div class="quiz" data-answer="2" data-why="Both agents would edit the same files with different ideas in mind. Do it in order, or agree on the interface first and split after that.">
+    <h3>Which job should NOT go to parallel agents?</h3>
+    <button>Checking 30 services for an old library</button><button>Researching four database options</button><button>Redesigning one shared module two ways at once</button></div>
+  <p class="src" data-src="anthropic-multi anthropic-compiler cc-best"></p>
+</section>
+
+<section class="mod" id="evals" data-title="Measure with evals" data-min="20" data-n="9">
+  <div class="text">
+  <h2>Measure with evals</h2>
+  <p class="idea">One good run is an anecdote. You are tuning dice, so roll them many times.</p></div>
+  <div class="lab"><h3>Two meanings of "it works"</h3><div class="split"><div>
+    <label class="field">Success rate per try <output id="ev-p-o"></output><input type="range" id="ev-p" min="5" max="99" value="75"></label><label class="field">Tries <output id="ev-k-o"></output><input type="range" id="ev-k" min="1" max="10" value="3"></label></div>
+    <div><svg class="chart" id="ev-chart" viewBox="0 0 640 150" role="img" aria-labelledby="ev-text"></svg><p id="ev-text" role="status"></p></div></div></div>
+  <div class="text">
+  <h3>Your first eval in five steps</h3>
+  <ol>
+    <li>Collect 20 to 50 tasks from real failures.</li>
+    <li>Give every trial a clean copy of the world. Anthropic caught Claude reading git history left by earlier trials, which inflated scores.</li>
+    <li>Grade the final state, not the route. Prefer code graders. Calibrate model graders against your own judgement.</li>
+    <li>Run each task several times.</li>
+    <li>Read transcripts before you trust a score. One Anthropic benchmark result went from 42% to 95% after grading bugs were fixed and the setup was loosened.</li>
+  </ol>
+  <h3>What it looks like here</h3>
+  <p>This is real output from <code>evals.py</code> in this repo. The model is a scripted stand-in with fixed odds, so it shows the method and says nothing about real models.</p>
+  <pre><code>40 trials each, same scripted model
+
+harness        pass rate   any of 3   all of 3   claimed but broken
+no verify           65%        96%        27%              14
+verify gate         98%       100%        93%               0</code></pre>
+  <p>The last column matters most. Without the gate, 14 of 40 runs said "done" about broken code.</p>
+  <h3>Change one wire at a time</h3>
+  <p>Add a part, run the eval, keep it only if the number moves by more than the noise. With 20 trials, one or two extra passes mean nothing.</p></div>
+  <div class="do"><h3>Do this now (15 minutes)</h3><p>Run <code>python3 evals.py</code>. Then add a third row for a harness of your own, such as <code>max_turns=4</code>. Predict the number first.</p></div>
+  <div class="quiz" data-answer="1" data-why="0.9 to the tenth power is about 35%. People who rely on it daily feel the all-tries number, not the one-try number.">
+    <h3>An agent succeeds 90% of the time. How often do 10 runs in a row all succeed?</h3>
+    <button>About 90%</button><button>About 35%</button><button>About 65%</button></div>
+  <p class="src" data-src="anthropic-evals mini"></p>
+</section>
+
+<section class="mod" id="teams" data-title="How top teams work" data-min="15" data-n="10">
+  <div class="text">
+  <h2>How top teams work</h2>
+  <p class="idea">Copy the reasons, not the settings. Their setups change every few months.</p>
+  <p>Company posts are also marketing. Each entry below says where it came from and how far to trust it.</p></div>
+  <div class="lab"><h3>Pick a team</h3><div class="tabs" id="tm-tabs"></div><div id="tm-out" role="status"></div></div>
+  <div class="text">
+  <h3>What they agree on</h3>
+  <ol><li>Give the agent a way to check its work.</li><li>Keep the instruction file short and point to the rest.</li><li>Turn a repeated mistake into a rule that a machine enforces.</li><li>Keep a person responsible for goals and for anything that can't be undone.</li></ol>
+  <h3>Where they differ</h3>
+  <p>OpenAI's team kept blocking merge checks to a minimum, since fixes were cheap for them. Meta's Forum team required an engineer's approval on every shipped change. Both can be right. Ask what a bad merge costs you.</p></div>
+  <div class="do"><h3>Do this now (10 minutes)</h3><p>Choose one practice from one team. Write down the problem it solved for them. If you don't have that problem, choose another.</p></div>
+  <div class="quiz" data-answer="1" data-why="A rule in a linter or hook holds every time and costs no attention. Start there, and use the instruction file for things a machine can't check.">
+    <h3>Your agent makes the same mistake for the third time. What would these teams do?</h3>
+    <button>Correct it by hand again</button><button>Encode it as a lint rule, test or hook with a helpful message</button><button>Add a paragraph to the prompt in bold</button></div>
+  <p class="src" data-src="cc-boris infoq openai meta-forum tnw"></p>
+</section>
+
+<section class="mod" id="plan" data-title="30-day plan" data-min="">
+  <div class="text">
+  <h2>30-day plan</h2>
+  <p class="idea">Reading makes you familiar. Building, breaking and measuring makes you good.</p>
+  <p>Thirty days gives you strong habits and work you can show. Real expertise comes from the hundred failures you diagnose after that. Do the next unticked item, and skip days without guilt.</p>
+  <div id="plan-list"></div>
+  <h3>How to tell you are getting good</h3>
+  <ul><li>You can name the missing wire within a minute of reading a failed transcript.</li><li>You remove harness parts as often as you add them.</li><li>You quote pass rates and trial counts instead of "it works now".</li><li>Someone else can use your setup without asking you anything.</li></ul></div>
+</section>
+
+<section class="mod" id="sources" data-title="Sources" data-min="">
+  <div class="text">
+  <h2>Sources</h2>
+  <p class="idea">Read the first four in full. They are worth more than any summary, this one included.</p>
+  <ol id="source-list"></ol>
+  <h3>How to read these</h3>
+  <p>Numbers from company posts are the companies' own and weren't checked independently. Most Anthropic posts are about Anthropic's own models. Pages were read on 28 December 2026. Commands and settings change, so check the current docs when something here doesn't match.</p>
+  <p>This is an independent study guide. It isn't affiliated with or endorsed by any company named in it.</p></div>
+</section>
+<div class="row" id="pager" style="margin-top:3rem"></div>
+</main></div>
+<script src="assets/app.js"></script>
+</body></html>
